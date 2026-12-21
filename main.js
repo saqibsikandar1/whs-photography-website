@@ -1,0 +1,138 @@
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* Header: solid after hero, hide on scroll down, show on scroll up */
+  const header = $('.site-header');
+  const hero = $('.hero');
+  let lastY = scrollY;
+  const onHeader = () => {
+    const y = scrollY;
+    header.classList.toggle('is-solid', y > 40);
+    const goingDown = y > lastY && y > hero.offsetHeight * 0.6;
+    header.classList.toggle('is-hidden', goingDown && !document.body.classList.contains('menu-open'));
+    lastY = y;
+  };
+
+  /* Mobile menu */
+  const burger = $('.burger'), menu = $('.mobile-menu');
+  const setMenu = open => {
+    burger.setAttribute('aria-expanded', open);
+    menu.classList.toggle('open', open);
+    menu.setAttribute('aria-hidden', !open);
+    document.body.classList.toggle('menu-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  /* Hero frames: crossfade with slow drift */
+  const frames = $$('.hero .frame');
+  let fi = 0;
+  if (!reduce && frames.length > 1) setInterval(() => {
+    frames[fi].classList.remove('is-on');
+    fi = (fi + 1) % frames.length;
+    void frames[fi].offsetWidth; // restart drift animation
+    frames[fi].classList.add('is-on');
+  }, 6500);
+
+  /* Film grain: tiny noise texture jittered every frame (Squarespace grain effect) */
+  (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 180;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(180, 180);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty('--noise', `url(${cv.toDataURL()})`);
+  })();
+
+  /* Reveal on scroll */
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  $$('[data-reveal]').forEach(el => io.observe(el));
+
+  /* Parallax: inline images and full-bleed backgrounds */
+  const para = $$('[data-parallax]');
+  const bgs = $$('[data-bgparallax]');
+  const onParallax = () => {
+    if (reduce) return;
+    const vh = innerHeight;
+    para.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const speed = parseFloat(el.dataset.parallax);
+      const d = (r.top + r.height / 2 - vh / 2) * speed;
+      el.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
+    });
+    bgs.forEach(el => {
+      const box = el.parentElement.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > vh) return;
+      const p = (box.top + box.height / 2 - vh / 2) / (vh + box.height); // -0.5..0.5
+      el.style.transform = `translate3d(0,${(p * box.height * 0.3).toFixed(1)}px,0)`;
+    });
+  };
+
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { onHeader(); onParallax(); ticking = false; });
+  }, { passive: true });
+  addEventListener('resize', onParallax);
+  onHeader(); onParallax();
+
+  /* Lightbox */
+  const lb = $('.lightbox'), lbImg = $('img', lb);
+  const items = $$('[data-full]');
+  let cur = 0;
+  const show = i => {
+    cur = (i + items.length) % items.length;
+    const el = items[cur];
+    lbImg.src = el.dataset.full;
+    lbImg.alt = ($('img', el) || {}).alt || '';
+  };
+  const open = i => { show(i); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; };
+  const close = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+  items.forEach((el, i) => el.addEventListener('click', e => { e.preventDefault(); open(i); }));
+  $('.lb-close', lb).addEventListener('click', close);
+  $('.lb-prev', lb).addEventListener('click', () => show(cur - 1));
+  $('.lb-next', lb).addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+
+  /* Package buttons preselect the package in the form */
+  const form = $('#inquiry');
+  $$('[data-package]').forEach(b => b.addEventListener('click', () => { form.package.value = b.dataset.package; }));
+
+  /* Inquiry form: validates, then opens an email to the studio */
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const note = $('.form-note', form);
+    let ok = true;
+    ['names', 'email'].forEach(n => {
+      const f = form[n];
+      const bad = !f.value.trim() || (n === 'email' && !/^\S+@\S+\.\S+$/.test(f.value));
+      f.classList.toggle('invalid', bad); if (bad) ok = false;
+    });
+    if (!ok) { note.textContent = 'Please add your names and a valid email.'; return; }
+    const v = n => form[n].value.trim() || 'Not given';
+    const body = [
+      `Names: ${v('names')}`, `Email: ${v('email')}`, `Phone: ${v('phone')}`,
+      `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Package: ${form.package.value || 'Not sure yet'}`,
+      '', v('message')
+    ].join('\n');
+    const subject = `Wedding inquiry: ${v('names')}`;
+    location.href = `mailto:support@wajahearts.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    note.textContent = 'Your email app is opening with your inquiry. Hit send and we’ll be in touch.';
+  });
+
+  $$('[data-year]').forEach(s => s.textContent = new Date().getFullYear());
+})();
