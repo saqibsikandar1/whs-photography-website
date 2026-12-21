@@ -1,7 +1,17 @@
 # WHS Photography & Films
 
-Static one-page site for Wajahearts Photography and Films (Frisco, TX). Layout and motion modeled on houseontheclouds.com; content and photos from wajahearts.com.
-
-No build step: `index.html`, `styles.css`, `main.js`, `img/`. Deployed on Vercel; pushes to `main` go live.
+Multi-page site for Wajahearts Photography & Films (Frisco, TX). Layout and motion modelled on houseontheclouds.com; content from wajahearts.com; photos from the client's Drive folder.
 
 Live: https://whs-photography-films.vercel.app
+
+## Pages
+- `/` home, `/portfolio` photography stories, `/stories/<slug>` one gallery per story
+- `/films`, `/packages` (services, packages, process, FAQ), `/about`, `/contact` (inquiry form opens an email to support@wajahearts.com)
+
+## Editing
+Pages are generated. Edit `tools/content.py` (stories) or `tools/build.py` (layout and copy), then run:
+
+    python3 tools/build.py
+
+Styles in `styles.css`, behaviour in `main.js`. Photos live in `img/p/` (`-sm` = thumbnail of a large photo). `tools/` is not deployed.
+Push to `main` and Vercel deploys.

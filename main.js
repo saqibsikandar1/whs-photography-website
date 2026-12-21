@@ -3,14 +3,26 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* Header: solid after hero, hide on scroll down, show on scroll up */
+  /* Page curtain: fade in now, fade out when leaving to another page of the site */
+  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('leaving'); });
+  $$('a[href^="/"]').forEach(a => a.addEventListener('click', e => {
+    if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const url = new URL(a.href);
+    if (url.pathname === location.pathname && url.hash) return;
+    e.preventDefault();
+    document.body.classList.add('leaving');
+    setTimeout(() => { location.href = a.href; }, 320);
+  }));
+
+  /* Header: solid after the top, hides on scroll down, returns on scroll up */
   const header = $('.site-header');
   const hero = $('.hero');
   let lastY = scrollY;
   const onHeader = () => {
     const y = scrollY;
     header.classList.toggle('is-solid', y > 40);
-    const goingDown = y > lastY && y > hero.offsetHeight * 0.6;
+    const limit = hero ? hero.offsetHeight * 0.6 : 240;
+    const goingDown = y > lastY && y > limit;
     header.classList.toggle('is-hidden', goingDown && !document.body.classList.contains('menu-open'));
     lastY = y;
   };
@@ -25,7 +37,6 @@
     document.body.style.overflow = open ? 'hidden' : '';
   };
   burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
-  $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
 
   /* Hero frames: crossfade with slow drift */
   const frames = $$('.hero .frame');
@@ -33,11 +44,11 @@
   if (!reduce && frames.length > 1) setInterval(() => {
     frames[fi].classList.remove('is-on');
     fi = (fi + 1) % frames.length;
-    void frames[fi].offsetWidth; // restart drift animation
+    void frames[fi].offsetWidth;
     frames[fi].classList.add('is-on');
   }, 6500);
 
-  /* Film grain: tiny noise texture jittered every frame (Squarespace grain effect) */
+  /* Film grain texture */
   (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = 180;
     const ctx = cv.getContext('2d'), img = ctx.createImageData(180, 180);
@@ -53,39 +64,61 @@
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  $$('[data-reveal]').forEach(el => io.observe(el));
+  $$('[data-reveal],[data-split]').forEach(el => io.observe(el));
 
-  /* Parallax: inline images and full-bleed backgrounds */
+  /* Parallax + scroll-driven film strips */
   const para = $$('[data-parallax]');
   const bgs = $$('[data-bgparallax]');
-  const onParallax = () => {
+  const strips = $$('[data-strip]');
+  const onScrollFx = () => {
     if (reduce) return;
     const vh = innerHeight;
     para.forEach(el => {
       const r = el.getBoundingClientRect();
       if (r.bottom < -100 || r.top > vh + 100) return;
-      const speed = parseFloat(el.dataset.parallax);
-      const d = (r.top + r.height / 2 - vh / 2) * speed;
+      const d = (r.top + r.height / 2 - vh / 2) * parseFloat(el.dataset.parallax);
       el.style.transform = `translate3d(0,${d.toFixed(1)}px,0)`;
     });
     bgs.forEach(el => {
       const box = el.parentElement.getBoundingClientRect();
       if (box.bottom < 0 || box.top > vh) return;
-      const p = (box.top + box.height / 2 - vh / 2) / (vh + box.height); // -0.5..0.5
+      const p = (box.top + box.height / 2 - vh / 2) / (vh + box.height);
       el.style.transform = `translate3d(0,${(p * box.height * 0.3).toFixed(1)}px,0)`;
+    });
+    strips.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const track = el.firstElementChild;
+      const span = track.scrollWidth / 2 - el.clientWidth * 0.2;
+      const p = 1 - (r.top + r.height) / (vh + r.height); // 0..1 while on screen
+      const x = el.dataset.strip === 'left' ? -p * span * 0.6 : -(1 - p) * span * 0.6;
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
     });
   };
 
   let ticking = false;
   addEventListener('scroll', () => {
     if (ticking) return; ticking = true;
-    requestAnimationFrame(() => { onHeader(); onParallax(); ticking = false; });
+    requestAnimationFrame(() => { onHeader(); onScrollFx(); ticking = false; });
   }, { passive: true });
-  addEventListener('resize', onParallax);
-  onHeader(); onParallax();
+  addEventListener('resize', onScrollFx);
+  onHeader(); onScrollFx();
+
+  /* Portfolio filter chips */
+  const chips = $$('.chip');
+  chips.forEach(c => c.addEventListener('click', () => {
+    chips.forEach(x => x.classList.toggle('is-on', x === c));
+    const f = c.dataset.filter;
+    $$('.pf-row').forEach(row => {
+      const show = f === 'all' || row.dataset.cat === f;
+      row.classList.toggle('is-out', !show);
+      if (show) $$('[data-reveal]', row).forEach(el => el.classList.add('in'));
+    });
+    onScrollFx();
+  }));
 
   /* Lightbox */
-  const lb = $('.lightbox'), lbImg = $('img', lb);
+  const lb = $('.lightbox'), lbImg = $('img', lb), lbCount = $('.lb-count', lb);
   const items = $$('[data-full]');
   let cur = 0;
   const show = i => {
@@ -93,6 +126,7 @@
     const el = items[cur];
     lbImg.src = el.dataset.full;
     lbImg.alt = ($('img', el) || {}).alt || '';
+    lbCount.textContent = `${cur + 1} / ${items.length}`;
   };
   const open = i => { show(i); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; };
   const close = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
@@ -101,6 +135,13 @@
   $('.lb-prev', lb).addEventListener('click', () => show(cur - 1));
   $('.lb-next', lb).addEventListener('click', () => show(cur + 1));
   lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  let tx = null;
+  lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+  });
   addEventListener('keydown', e => {
     if (!lb.classList.contains('open')) return;
     if (e.key === 'Escape') close();
@@ -108,31 +149,34 @@
     if (e.key === 'ArrowRight') show(cur + 1);
   });
 
-  /* Package buttons preselect the package in the form */
+  /* Inquiry form (contact page): validates, then opens an email to the studio */
   const form = $('#inquiry');
-  $$('[data-package]').forEach(b => b.addEventListener('click', () => { form.package.value = b.dataset.package; }));
-
-  /* Inquiry form: validates, then opens an email to the studio */
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const note = $('.form-note', form);
-    let ok = true;
-    ['names', 'email'].forEach(n => {
-      const f = form[n];
-      const bad = !f.value.trim() || (n === 'email' && !/^\S+@\S+\.\S+$/.test(f.value));
-      f.classList.toggle('invalid', bad); if (bad) ok = false;
+  if (form) {
+    const pk = new URLSearchParams(location.search).get('package');
+    if (pk) {
+      const want = pk === 'Films' ? 'Films' : `${pk} Package`;
+      if ([...form.package.options].some(o => o.text === want)) form.package.value = want;
+    }
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const note = $('.form-note', form);
+      let ok = true;
+      ['names', 'email'].forEach(n => {
+        const f = form[n];
+        const bad = !f.value.trim() || (n === 'email' && !/^\S+@\S+\.\S+$/.test(f.value));
+        f.classList.toggle('invalid', bad); if (bad) ok = false;
+      });
+      if (!ok) { note.textContent = 'Please add your names and a valid email.'; return; }
+      const v = n => form[n].value.trim() || 'Not given';
+      const body = [
+        `Names: ${v('names')}`, `Email: ${v('email')}`, `Phone: ${v('phone')}`,
+        `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Package: ${form.package.value || 'Not sure yet'}`,
+        '', v('message')
+      ].join('\n');
+      location.href = `mailto:support@wajahearts.com?subject=${encodeURIComponent(`Wedding inquiry: ${v('names')}`)}&body=${encodeURIComponent(body)}`;
+      note.textContent = 'Your email app is opening with your inquiry. Hit send and we’ll be in touch.';
     });
-    if (!ok) { note.textContent = 'Please add your names and a valid email.'; return; }
-    const v = n => form[n].value.trim() || 'Not given';
-    const body = [
-      `Names: ${v('names')}`, `Email: ${v('email')}`, `Phone: ${v('phone')}`,
-      `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Package: ${form.package.value || 'Not sure yet'}`,
-      '', v('message')
-    ].join('\n');
-    const subject = `Wedding inquiry: ${v('names')}`;
-    location.href = `mailto:support@wajahearts.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    note.textContent = 'Your email app is opening with your inquiry. Hit send and we’ll be in touch.';
-  });
+  }
 
   $$('[data-year]').forEach(s => s.textContent = new Date().getFullYear());
 })();
