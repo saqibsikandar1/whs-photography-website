@@ -179,7 +179,7 @@ PACKAGES = [
 ]
 
 
-def packages_html(title="FIND THE PERFECT PACKAGE"):
+def packages_html(title="FIND THE PERFECT PACKAGE", onpage=False):
     cards = []
     for name, price, desc, feats, pop in PACKAGES:
         lis = "".join(f"<li>{f}</li>" for f in feats)
@@ -190,7 +190,7 @@ def packages_html(title="FIND THE PERFECT PACKAGE"):
       <p class="price">{price}<span> / package</span></p>
       <p class="pk-desc">{desc}</p>
       <ul>{lis}</ul>
-      <a href="/contact?package={name}" class="btn{'' if pop else ' btn-line'}">Book {name}</a>
+      <a href="{'#contact' if onpage else '/contact?package=' + name}" data-package="{name} Package" class="btn{'' if pop else ' btn-line'}">Book {name}</a>
     </article>""")
     return f"""
 <section class="packages" id="packages">
@@ -201,13 +201,59 @@ def packages_html(title="FIND THE PERFECT PACKAGE"):
 </section>"""
 
 
+def form_html():
+    opts = "".join(f"<option>{p[0]} Package</option>" for p in PACKAGES) + "<option>Films</option><option>Studio Session</option>"
+    return f"""    <form class="contact-form" id="inquiry" data-reveal novalidate>
+      <div class="row">
+        <label>Your names<input name="names" required autocomplete="name" placeholder="Your names"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@email.com"></label>
+      </div>
+      <div class="row">
+        <label>Phone<input name="phone" type="tel" autocomplete="tel" placeholder="(000) 000-0000"></label>
+        <label>Wedding date<input name="date" type="date"></label>
+      </div>
+      <div class="row">
+        <label>Venue / city<input name="venue" placeholder="Dallas, TX"></label>
+        <label>Package<select name="package"><option value="">Not sure yet</option>{opts}</select></label>
+      </div>
+      <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
+      <button class="btn" type="submit">Send Inquiry</button>
+      <p class="form-note" role="status" aria-live="polite"></p>
+    </form>
+"""
+
+
+def home_cards():
+    """Selected-wedding cards. Big Drive photos fill a card; small ones are shown as a strip of three."""
+    out = []
+    for slug, key, pos, trio, name, cat in [
+            ("real-weddings", "kashuf-ahmed", "50% 30%", None, "KASHUF&amp;AHMED", "Wedding"),
+            ("real-weddings", "bakhtbano", "50% 30%", None, "BAKHTBANO", "Fashion Shoot"),
+            ("real-weddings", "haldi-2", "50% 30%", None, "RAMIN&amp;MUSTAFA", "Haldi"),
+            ("real-weddings", "tashfeen-dawar", "50% 30%", None, "TASHFEEN&amp;DAWAR", "Cocktail Night"),
+            ("ivory-and-crimson", "dsc05789", "50% 22%", None, None, None),
+            ("under-the-arches", "dsc09187", "50% 38%", None, None, None)]:
+        st = story(slug)
+        if key:
+            media = f'<img src="{src(key, True)}" alt="{E(st["alt"])}" loading="lazy" style="object-position:{pos}">'
+        else:
+            media = '<span class="card-trio">' + "".join(f'<img src="{src(k)}" alt="" loading="lazy">' for k in trio) + "</span>"
+        name = name or E(st["title"]).upper().replace(" &amp; ", "&amp;")
+        cat = cat or E(st["cat"])
+        out.append(f"""<a class="card" href="/stories/{slug}" data-reveal>
+      {media}
+      <span class="card-title"><small>WHS PHOTOGRAPHY &amp; FILMS</small><strong>{name}</strong><em>{cat}</em></span>
+    </a>""")
+    return "\n    ".join(out)
+
+
 # ---------------------------------------------------------------- HOME
 def home():
-    hero_frames = [("mwu04459", "50% 30%"), ("dsc09493", "50% 45%"), ("dsc09187", "50% 30%"), ("img-1103", "50% 55%")]
+    hero_frames = [("couple-silver", "50% 22%"), ("couple-terrace", "50% 30%"), ("couple-door", "50% 24%"), ("yashal-numair", "50% 55%"), ("mwu04459", "50% 30%"), ("dsc09493", "50% 45%")]
     frames = "\n    ".join(
         f'<div class="frame{" is-on" if i == 0 else ""}" style="--img:url({full(k)});--pos:{p}"></div>' for i, (k, p) in enumerate(hero_frames))
-    mosaic_keys = ["dsc05427", "dsc04540", "dsc02835", "dsc07519", "dsc05201", "dsc04701", "dsc07914",
-                   None, "dsc05733", "dsc07340", "dsc02823", "dsc04612", "dsc05675", "dsc07574", "LOGO"]
+    mosaic_keys = ["dsc05427", "haldi", "couple-terrace", "dsc07519", "iqra-haider", "dsc04701", "couple-door",
+                   None, "kashuf-ahmed", "dsc07340", "dsc02823", "couple-garden", "dsc05675", "tashfeen-dawar", "LOGO"]
     tiles = []
     for k in mosaic_keys:
         if k is None:
@@ -216,7 +262,7 @@ def home():
             tiles.append('<div class="tile tile-logo" aria-hidden="true"><img src="/img/logo.png" alt=""></div>')
         else:
             tiles.append(f'<button class="tile" data-full="{full(k)}"><img src="{src(k)}" alt="Wedding photograph by WHS" loading="lazy"></button>')
-    featured = [story(s) for s in ["among-the-ferns", "blush-and-black-tie", "gilded", "the-emerald-evening"]]
+    featured = [story(s) for s in ["real-weddings", "among-the-ferns", "blush-and-black-tie", "gilded"]]
     body = f"""
 <section class="hero" aria-label="WHS Photography and Films">
   <div class="hero-frames">
@@ -268,30 +314,62 @@ def home():
   </div>
 </section>
 
-<section class="offer">
-  <h2 class="pf" data-reveal>SELECTED WEDDINGS</h2>
-  <p class="lede" data-reveal>Here are some selected stories, timeless moments beautifully preserved.</p>
-  <div class="cards">
-    <a class="card" href="/stories/ivory-and-crimson" data-reveal>
-      <img src="{src('dsc05789', True)}" alt="Bride in crimson against a velvet curtain" loading="lazy" style="object-position:50% 22%">
-      <span class="card-title"><small>WHS PHOTOGRAPHY &amp; FILMS</small><strong>IVORY&amp;CRIMSON</strong><em>Bridal Portraits</em></span>
-    </a>
-    <a class="card" href="/stories/under-the-arches" data-reveal>
-      <img src="{src('dsc09187', True)}" alt="Couple under a sheer veil" loading="lazy" style="object-position:50% 38%">
-      <span class="card-title"><small>WHS PHOTOGRAPHY &amp; FILMS</small><strong>UNDER THE ARCHES</strong><em>Pre-Wedding</em></span>
-    </a>
+<section class="offer" id="services">
+  <h2 class="pf" data-reveal>WHAT WE OFFER</h2>
+  <p class="lede" data-reveal>Whether you’re planning a grand wedding, an intimate elopement, or something in between, we provide tailored photography services to match your vision.</p>
+  <div class="badges">
+    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Wedding<br>Photography</span></div>
+    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Wedding<br>Videography</span></div>
+    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Photo<br>Editing</span></div>
+    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Studio<br>Sessions</span></div>
   </div>
-</section>
+  <div class="duo">
+    <article data-reveal>
+      <h3>Wedding Photography &amp; Films.</h3>
+      <p>Capturing and documenting every chapter, the complete story of your love in a natural and heart-touching way. We live for the unscripted moments: the happy tears, the uncontrollable laughter, the quiet glances that say everything without a word.</p>
+    </article>
+    <article data-reveal>
+      <h3>Editing &amp; Studio Sessions.</h3>
+      <p>We hand-edit each image to highlight the emotion and beauty of your day, including color correction, lighting adjustments, and minor retouching. Studio sessions and fashion shoots are styled with the same eye for detail.</p>
+    </article>
+  </div>
+  <div class="center"><a href="#contact" class="btn">Book Your Date</a></div>
 
-<section class="teaser" data-reveal>
-  <div class="teaser-inner">
-    <p class="kicker">Packages from</p>
-    <p class="teaser-price">$299</p>
-    <p>Silver, Gold and Platinum coverage, from four hours to the full day with albums and drone.</p>
-    <a href="/packages" class="btn">See Packages</a>
+  <div class="manifesto" data-reveal>
+    <p>We believe the best photos come from a real connection. Getting to know you helps us create images that feel true to who you are. We work together with trust, communication, and a shared vision, so you can stay in the moment, knowing every detail is captured beautifully.</p>
+    <p>Here are some selected weddings, timeless moments beautifully preserved.</p>
+  </div>
+
+  <div class="cards">
+    {home_cards()}
   </div>
 </section>
-{cta('<em>Timeless</em><br>KEEPSAKES', 'Let’s make your wedding memories unforgettable. From the first consultation to the final gallery, we make it seamless, joyful, and stress-free.', 'Get Started', '/contact', 'img-1103', '50% 40%')}
+{packages_html(onpage=True)}
+<section class="process">
+  <h2 class="display small" data-reveal>HOW WE <em>work</em></h2>
+  <ol class="steps">
+    <li data-reveal><span class="num">I</span><h3>Inquiry &amp; Connection</h3><p>Reach out through our contact form, and we’ll schedule a friendly consultation.</p></li>
+    <li data-reveal><span class="num">II</span><h3>Pre-Wedding Planning</h3><p>We work closely with you to create a stress-free photo timeline.</p></li>
+    <li data-reveal><span class="num">III</span><h3>Editing &amp; Delivery</h3><p>We hand-edit each image to highlight the emotion and beauty of your day.</p></li>
+  </ol>
+  <blockquote class="quote" data-reveal>
+    <p>“Professional, organized, and incredibly talented. Wajahearts Photography and Films exceeded all our expectations. They captured every little detail and moment without ever feeling intrusive.”</p>
+    <cite>Linda &amp; Charles</cite>
+  </blockquote>
+</section>
+{faq_html()}
+{cta('<em>Timeless</em><br>KEEPSAKES', 'Let’s make your wedding memories unforgettable. From the first consultation to the final gallery, we make it seamless, joyful, and stress-free.', 'Get Started', '#contact', 'img-1103', '50% 40%')}
+<section class="contact" id="contact">
+  <div class="contact-intro" data-reveal>
+    <h2 class="display small">LET’S TELL <em>your</em> STORY</h2>
+    <p>Tell us about your day and we’ll get back to you to schedule a friendly consultation.</p>
+    <ul class="contact-lines">
+      <li><span>Phone</span><a href="tel:{PHONE_TEL}">{PHONE}</a></li>
+      <li><span>Email</span><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+      <li><span>Studio</span>Frisco, TX 75036</li>
+    </ul>
+  </div>
+{form_html()}</section>
 """
     page("index.html", "WHS Photography & Films | Wajahearts Wedding Photography, Frisco TX",
          "Wajahearts Photography and Films (WHS). Timeless, elegant wedding photography and films from Frisco, Texas, for weddings anywhere.",
@@ -497,7 +575,7 @@ def about():
 
 # ---------------------------------------------------------------- CONTACT
 def contact():
-    opts = "".join(f"<option>{p[0]} Package</option>" for p in PACKAGES) + "<option>Films</option><option>Studio Session</option>"
+    FORM = form_html()
     body = f"""
 <section class="contact-page">
   <figure class="contact-img" data-reveal><img src="{src('dsc07519')}" alt="Bride in a blush lehenga" ></figure>
@@ -511,24 +589,7 @@ def contact():
       <li><span>Studio</span>Frisco, TX 75036</li>
       <li><span>Social</span><a href="{IG}" target="_blank" rel="noopener">@wajahearts</a></li>
     </ul>
-    <form class="contact-form" id="inquiry" data-reveal novalidate>
-      <div class="row">
-        <label>Your names<input name="names" required autocomplete="name" placeholder="Your names"></label>
-        <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@email.com"></label>
-      </div>
-      <div class="row">
-        <label>Phone<input name="phone" type="tel" autocomplete="tel" placeholder="(000) 000-0000"></label>
-        <label>Wedding date<input name="date" type="date"></label>
-      </div>
-      <div class="row">
-        <label>Venue / city<input name="venue" placeholder="Dallas, TX"></label>
-        <label>Package<select name="package"><option value="">Not sure yet</option>{opts}</select></label>
-      </div>
-      <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
-      <button class="btn" type="submit">Send Inquiry</button>
-      <p class="form-note" role="status" aria-live="polite"></p>
-    </form>
-  </div>
+{FORM}  </div>
 </section>
 """
     page("contact.html", "Contact | WHS Photography & Films",

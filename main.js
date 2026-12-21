@@ -157,6 +157,7 @@
       const want = pk === 'Films' ? 'Films' : `${pk} Package`;
       if ([...form.package.options].some(o => o.text === want)) form.package.value = want;
     }
+    $$('[data-package]').forEach(b => b.addEventListener('click', () => { if (b.getAttribute('href') === '#contact') form.package.value = b.dataset.package; }));
     form.addEventListener('submit', e => {
       e.preventDefault();
       const note = $('.form-note', form);

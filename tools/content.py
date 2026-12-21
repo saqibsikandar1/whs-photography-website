@@ -2,6 +2,12 @@
 
 
 STORIES = [
+    dict(slug="real-weddings", title="Real Weddings", cat="Weddings",
+         cover="kashuf-ahmed", band="couple-silver",
+         blurb="Kashuf & Ahmed’s wedding, Iqra & Haider’s reception, Yashal & Numair’s nikkah, Ramin & Mustafa’s haldi and Tashfeen & Dawar’s cocktail night. A few favourite moments from the couples we’ve photographed.",
+         photos=["kashuf-ahmed", "iqra-haider", "yashal-numair", "haldi", "couple-silver", "tashfeen-dawar", "couple-terrace",
+                 "haldi-2", "couple-door", "couple-garden", "couple-bridge", "bride-gallery", "bakhtbano", "bakhtbano-2"],
+         alt="Wedding photographed by WHS"),
     dict(slug="ivory-and-crimson", title="Ivory & Crimson", cat="Bridal Portraits",
          cover="dsc05789", band="mwu04459",
          blurb="Two brides, two moods. One in ivory under chandeliers and arched glass, one in deep crimson against velvet. Quiet portraits that let the embroidery, the light and the bride do all the talking.",
