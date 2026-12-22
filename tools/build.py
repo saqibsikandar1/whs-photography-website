@@ -90,7 +90,7 @@ def page(path, title, desc, body, active="", og="mwu04459", body_class=""):
     <a href="tel:{PHONE_TEL}">{PHONE}</a>
     <a href="mailto:{EMAIL}">{EMAIL}</a>
   </div>
-  <p class="copy">© <span data-year>2026</span> Wajahearts Photography &amp; Films. All rights reserved.</p>
+  <div class="copy"><span>© <span data-year>2026</span> Wajahearts Photography &amp; Films. All rights reserved.</span><span>Website made by <a href="https://deveters.com" target="_blank" rel="noopener">Deveters LLC</a></span></div>
 </footer>
 
 <div class="lightbox" aria-hidden="true" role="dialog" aria-label="Image viewer">

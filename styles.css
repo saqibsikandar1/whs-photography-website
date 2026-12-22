@@ -210,7 +210,8 @@ details[open] p{animation:fadeup .5s var(--ease)}
 .f-brand img{width:170px;margin-bottom:14px}
 .f-col{display:flex;flex-direction:column;gap:6px}
 .f-col a:hover,.f-brand .ig:hover{color:var(--gold-d)}
-.copy{grid-column:1/-1;font-size:12px;font-weight:500;color:var(--muted);margin-top:30px}
+.copy{grid-column:1/-1;font-size:12px;font-weight:500;color:var(--muted);margin-top:30px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+.copy a{color:var(--ink,#1a1a18);text-decoration:underline;text-underline-offset:3px}.copy a:hover{color:var(--gold-d)}
 
 /* Lightbox */
 .lightbox{position:fixed;inset:0;z-index:100;background:rgba(18,18,16,.94);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
