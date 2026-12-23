@@ -152,12 +152,8 @@
   /* Inquiry form (contact page): validates, then opens an email to the studio */
   const form = $('#inquiry');
   if (form) {
-    const pk = new URLSearchParams(location.search).get('package');
-    if (pk) {
-      const want = pk === 'Films' ? 'Films' : `${pk} Package`;
-      if ([...form.package.options].some(o => o.text === want)) form.package.value = want;
-    }
-    $$('[data-package]').forEach(b => b.addEventListener('click', () => { if (b.getAttribute('href') === '#contact') form.package.value = b.dataset.package; }));
+    const want = new URLSearchParams(location.search).get('service');
+    if (want && [...form.service.options].some(o => o.text === want)) form.service.value = want;
     form.addEventListener('submit', e => {
       e.preventDefault();
       const note = $('.form-note', form);
@@ -171,7 +167,7 @@
       const v = n => form[n].value.trim() || 'Not given';
       const body = [
         `Names: ${v('names')}`, `Email: ${v('email')}`, `Phone: ${v('phone')}`,
-        `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Package: ${form.package.value || 'Not sure yet'}`,
+        `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Service: ${form.service.value || 'Not sure yet'}`,
         '', v('message')
       ].join('\n');
       location.href = `mailto:support@wajahearts.com?subject=${encodeURIComponent(`Wedding inquiry: ${v('names')}`)}&body=${encodeURIComponent(body)}`;

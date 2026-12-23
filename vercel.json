@@ -30,6 +30,11 @@
       "source": "/stories/the-emerald-evening",
       "destination": "/stories/maryam-and-taimur",
       "permanent": false
+    },
+    {
+      "source": "/packages",
+      "destination": "/services",
+      "permanent": false
     }
   ]
 }

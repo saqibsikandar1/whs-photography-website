@@ -9,7 +9,7 @@ MAN = json.load(open(os.path.join(ROOT, "tools", "img_manifest.json")))
 E = html.escape
 PHONE, PHONE_TEL, EMAIL = "+1 469-234-1819", "+14692341819", "support@wajahearts.com"
 IG = "https://www.instagram.com/wajahearts"
-NAV = [("/portfolio", "Photography"), ("/films", "Films"), ("/packages", "Packages"), ("/about", "About"), ("/contact", "Contact Us")]
+NAV = [("/portfolio", "Photography"), ("/films", "Films"), ("/services", "Services"), ("/about", "About"), ("/contact", "Contact Us")]
 IG_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>'
 
 
@@ -151,7 +151,7 @@ def story_card(s, i):
 
 FAQ = [
     ("How many photos will we receive?", "On average, you’ll receive between 400 and 800 edited images, depending on the length and coverage of your wedding day."),
-    ("Do you offer engagement sessions?", "Yes! Engagement sessions are available as an add-on or included in some packages. It’s a great way to get comfortable in front of the camera before the big day."),
+    ("Do you offer engagement sessions?", "Yes! Engagement sessions are available as an add-on. It’s a great way to get comfortable in front of the camera before the big day."),
     ("Will all the photos be edited?", "Absolutely. Every image you receive is professionally edited to match our signature style, including color correction, lighting adjustments, and minor retouching."),
     ("Do you travel for destination weddings?", "We love to travel! We’re available for weddings anywhere. Travel fees may apply depending on the location. Contact us for a custom quote."),
     ("What happens if it rains on our wedding day?", "No worries! We’re experienced in working in all weather conditions. We always have backup plans and creative ideas to capture beautiful images, rain or shine."),
@@ -169,40 +169,11 @@ def faq_html():
 </section>"""
 
 
-PACKAGES = [
-    ("Silver", "$299", "Essential coverage of your most important moments, beautifully captured with care and artistry.",
-     ["4 Hours Coverage", "1 Photographer", "200+ Edited Photos", "Online Gallery Access"], False),
-    ("Gold", "$399", "For couples who want full-day storytelling, from the excitement of getting ready to your final dance.",
-     ["8 Hours Coverage", "2 Photographers", "500+ Edited Photos", "Engagement Session Included", "Custom USB Drive"], True),
-    ("Platinum", "$599", "Our most luxurious and complete offering, with full-day coverage, multiple photographers, and premium keepsakes.",
-     ["Full Day Coverage", "2 Photographers + 1 Assistant", "800+ Edited Photos", "Premium Wedding Album", "2 Parent Albums", "Drone Coverage (if allowed)"], False),
-]
-
-
-def packages_html(title="FIND THE PERFECT PACKAGE", onpage=False):
-    cards = []
-    for name, price, desc, feats, pop in PACKAGES:
-        lis = "".join(f"<li>{f}</li>" for f in feats)
-        cards.append(f"""
-    <article class="pk{' pk-pop' if pop else ''}" data-reveal>
-      {'<span class="pop">Popular</span>' if pop else ''}
-      <h3>{name}</h3>
-      <p class="price">{price}<span> / package</span></p>
-      <p class="pk-desc">{desc}</p>
-      <ul>{lis}</ul>
-      <a href="{'#contact' if onpage else '/contact?package=' + name}" data-package="{name} Package" class="btn{'' if pop else ' btn-line'}">Book {name}</a>
-    </article>""")
-    return f"""
-<section class="packages" id="packages">
-  <h2 class="pf" data-reveal>{title}</h2>
-  <div class="pk-row">{''.join(cards)}
-  </div>
-  <p class="limited" data-reveal>Limited dates available. Book now.</p>
-</section>"""
+SERVICES = ["Wedding Photography", "Wedding Videography", "Photo Editing", "Studio Session"]
 
 
 def form_html():
-    opts = "".join(f"<option>{p[0]} Package</option>" for p in PACKAGES) + "<option>Films</option><option>Studio Session</option>"
+    opts = "".join(f"<option>{x}</option>" for x in SERVICES)
     return f"""    <form class="contact-form" id="inquiry" data-reveal novalidate>
       <div class="row">
         <label>Your names<input name="names" required autocomplete="name" placeholder="Your names"></label>
@@ -214,7 +185,7 @@ def form_html():
       </div>
       <div class="row">
         <label>Venue / city<input name="venue" placeholder="Dallas, TX"></label>
-        <label>Package<select name="package"><option value="">Not sure yet</option>{opts}</select></label>
+        <label>Service<select name="service"><option value="">Not sure yet</option>{opts}</select></label>
       </div>
       <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
       <button class="btn" type="submit">Send Inquiry</button>
@@ -344,7 +315,6 @@ def home():
     {home_cards()}
   </div>
 </section>
-{packages_html(onpage=True)}
 <section class="process">
   <h2 class="display small" data-reveal>HOW WE <em>work</em></h2>
   <ol class="steps">
@@ -488,14 +458,14 @@ def films():
   <ol class="steps">{ch}</ol>
   <div class="center" data-reveal><a href="{IG}" target="_blank" rel="noopener" class="btn">Watch On Instagram</a></div>
 </section>
-{cta('ROLL<br><em>the film</em>', 'Add wedding videography to any package. Tell us about your day and we’ll build the coverage around it.', 'Ask About Films', '/contact?package=Films', 'dsc05820', '50% 25%')}
+{cta('ROLL<br><em>the film</em>', 'Add wedding videography to your day. Tell us about your day and we’ll build the coverage around it.', 'Ask About Films', '/contact?service=Wedding+Videography', 'dsc05820', '50% 25%')}
 """
     page("films.html", "Films | WHS Photography & Films",
          "Wedding films by Wajahearts Photography and Films: every chapter, from getting ready to your final dance.", body, "/films", "mwu04718")
 
 
-# ---------------------------------------------------------------- PACKAGES
-def packages_page():
+# ---------------------------------------------------------------- SERVICES
+def services_page():
     body = page_head("Services", '<span class="line">WHAT WE <em>offer</em></span>',
                      "Whether you’re planning a grand wedding, an intimate elopement, or something in between, we provide tailored photography services to match your vision.")
     body += f"""
@@ -517,7 +487,6 @@ def packages_page():
     </article>
   </div>
 </section>
-{packages_html()}
 <section class="process">
   <h2 class="display small" data-reveal>HOW WE <em>work</em></h2>
   <ol class="steps">
@@ -529,8 +498,8 @@ def packages_page():
 {faq_html()}
 {cta('BOOK<br><em>your date</em>', 'Limited dates available. Tell us about your day and we’ll get back to you with availability.', 'Get In Touch', '/contact', 'dsc05789', '50% 20%')}
 """
-    page("packages.html", "Packages | WHS Photography & Films",
-         "Wedding photography packages from $299: Silver, Gold and Platinum coverage by Wajahearts Photography and Films.", body, "/packages", "dsc05789")
+    page("services.html", "Services | WHS Photography & Films",
+         "Wedding photography, videography, photo editing and studio sessions by Wajahearts Photography and Films.", body, "/services", "dsc05789")
 
 
 # ---------------------------------------------------------------- ABOUT
@@ -582,7 +551,7 @@ def contact():
   <div class="contact-main">
     <p class="kicker" data-reveal>Contact Us</p>
     <h1 class="display page-title" data-split><span class="line">LET’S TELL</span><span class="line"><em>your</em> STORY</span></h1>
-    <p class="page-lede left" data-reveal>Please fill in the form below with as many details as possible to help us create an accurate quote. Give us a call if it’s a last-minute inquiry, and see our <a href="/packages#faq" class="u">FAQ</a> for common questions.</p>
+    <p class="page-lede left" data-reveal>Please fill in the form below with as many details as possible to help us create an accurate quote. Give us a call if it’s a last-minute inquiry, and see our <a href="/services#faq" class="u">FAQ</a> for common questions.</p>
     <ul class="contact-lines" data-reveal>
       <li><span>Phone</span><a href="tel:{PHONE_TEL}">{PHONE}</a></li>
       <li><span>Email</span><a href="mailto:{EMAIL}">{EMAIL}</a></li>
@@ -603,4 +572,4 @@ def not_found():
 
 
 if __name__ == "__main__":
-    home(); portfolio(); story_pages(); films(); packages_page(); about(); contact(); not_found()
+    home(); portfolio(); story_pages(); films(); services_page(); about(); contact(); not_found()
