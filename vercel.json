@@ -1,3 +1,35 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/stories/ivory-and-crimson",
+      "destination": "/stories/bride-solos",
+      "permanent": false
+    },
+    {
+      "source": "/stories/under-the-arches",
+      "destination": "/stories/real-weddings",
+      "permanent": false
+    },
+    {
+      "source": "/stories/among-the-ferns",
+      "destination": "/stories/maryam-and-taimur",
+      "permanent": false
+    },
+    {
+      "source": "/stories/blush-and-black-tie",
+      "destination": "/stories/maryam-and-taimur",
+      "permanent": false
+    },
+    {
+      "source": "/stories/gilded",
+      "destination": "/stories/aidas-shoot",
+      "permanent": false
+    },
+    {
+      "source": "/stories/the-emerald-evening",
+      "destination": "/stories/maryam-and-taimur",
+      "permanent": false
+    }
+  ]
 }

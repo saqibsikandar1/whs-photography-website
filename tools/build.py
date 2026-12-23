@@ -227,12 +227,14 @@ def home_cards():
     """Selected-wedding cards. Big Drive photos fill a card; small ones are shown as a strip of three."""
     out = []
     for slug, key, pos, trio, name, cat in [
-            ("real-weddings", "kashuf-ahmed", "50% 30%", None, "KASHUF&amp;AHMED", "Wedding"),
+            ("maryam-and-taimur", "dsc08723", "50% 36%", None, None, "Wedding"),
             ("real-weddings", "bakhtbano", "50% 30%", None, "BAKHTBANO", "Fashion Shoot"),
-            ("real-weddings", "haldi-2", "50% 30%", None, "RAMIN&amp;MUSTAFA", "Haldi"),
+            ("old-school-charm", "dsc08363", "50% 46%", None, None, None),
             ("real-weddings", "tashfeen-dawar", "50% 30%", None, "TASHFEEN&amp;DAWAR", "Cocktail Night"),
-            ("ivory-and-crimson", "dsc05789", "50% 22%", None, None, None),
-            ("under-the-arches", "dsc09187", "50% 38%", None, None, None)]:
+            ("fashion-shoots", "dsc05789", "50% 22%", None, None, None),
+            ("bride-solos", "dsc08649", "50% 42%", None, None, None),
+            ("aidas-shoot", None, None, ["dsc04527", "dsc04540", "dsc04701"], None, None),
+            ("real-weddings", "dsc09187", "50% 38%", None, None, None)]:
         st = story(slug)
         if key:
             media = f'<img src="{src(key, True)}" alt="{E(st["alt"])}" loading="lazy" style="object-position:{pos}">'
@@ -249,20 +251,18 @@ def home_cards():
 
 # ---------------------------------------------------------------- HOME
 def home():
-    hero_frames = [("couple-silver", "50% 22%"), ("couple-terrace", "50% 30%"), ("couple-door", "50% 24%"), ("yashal-numair", "50% 55%"), ("mwu04459", "50% 30%"), ("dsc09493", "50% 45%")]
+    hero_frames = [("couple-silver", "50% 22%"), ("dsc08178", "50% 62%"), ("couple-door", "50% 24%"), ("yashal-numair", "50% 55%"), ("mwu04459", "50% 30%"), ("dsc09493", "50% 45%")]
     frames = "\n    ".join(
         f'<div class="frame{" is-on" if i == 0 else ""}" style="--img:url({full(k)});--pos:{p}"></div>' for i, (k, p) in enumerate(hero_frames))
-    mosaic_keys = ["dsc05427", "haldi", "couple-terrace", "dsc07519", "iqra-haider", "dsc04701", "couple-door",
-                   None, "kashuf-ahmed", "dsc07340", "dsc02823", "couple-garden", "dsc05675", "tashfeen-dawar", "LOGO"]
+    mosaic_keys = ["dsc05427", "dsc01860", "dsc07928", "dsc07519", "iqra-haider", "dsc04701", "couple-door",
+                   None, "dsc08654", "dsc07340", "dsc02823", "dsc08363", "dsc05675", "tashfeen-dawar", "dsc09020"]
     tiles = []
     for k in mosaic_keys:
         if k is None:
             tiles.append('<a class="tile tile-text" href="/portfolio"><span class="t-small">some of our most</span><span class="t-big">“TIMELESS”</span><span class="t-small">wedding moments</span></a>')
-        elif k == "LOGO":
-            tiles.append('<div class="tile tile-logo" aria-hidden="true"><img src="/img/logo.png" alt=""></div>')
         else:
             tiles.append(f'<button class="tile" data-full="{full(k)}"><img src="{src(k)}" alt="Wedding photograph by WHS" loading="lazy"></button>')
-    featured = [story(s) for s in ["real-weddings", "among-the-ferns", "blush-and-black-tie", "gilded"]]
+    featured = [story(s) for s in ["maryam-and-taimur", "old-school-charm", "bride-solos", "fashion-shoots"]]
     body = f"""
 <section class="hero" aria-label="WHS Photography and Films">
   <div class="hero-frames">
@@ -386,7 +386,7 @@ def portfolio():
         f'<button class="chip" data-filter="{E(c)}">{E(c)}</button>' for c in cats)
     rows = []
     for i, s in enumerate(STORIES):
-        trio = [s["cover"]] + [p for p in s["photos"] if p != s["cover"]][:2]
+        trio = s.get("trio") or [s["cover"]] + [p for p in s["photos"] if p != s["cover"]][:2]
         imgs = "".join(
             f'<span class="trio-img" data-parallax="{sp}"><img src="{src(k)}" alt="{E(s["alt"])}" loading="lazy"></span>'
             for k, sp in zip(trio, ["0", "-0.06", "0.05"]))
@@ -421,7 +421,7 @@ def story_pages():
         items = "\n    ".join(
             f'<button class="g-item" data-full="{full(k)}" data-reveal><img src="{src(k)}" alt="{E(s["alt"])}, photo {j + 1}" loading="lazy" width="{MAN[k]["w"]}" height="{MAN[k]["h"]}"></button>'
             for j, k in enumerate(s["photos"]))
-        band_html = band(s["band"], "50% 30%") if s.get("band") else ""
+        band_html = band(s["band"], s.get("band_pos", "50% 30%")) if s.get("band") else ""
         body = page_head(f'<a href="/portfolio">Photography</a> <span>/</span> {E(s["cat"])}',
                          f'<span class="line">{E(s["title"]).upper()}</span>', E(s["blurb"]),
                          f"""

@@ -1,6 +1,6 @@
 # WHS Photography & Films
 
-Multi-page site for Wajahearts Photography & Films (Frisco, TX). Layout and motion modelled on houseontheclouds.com; content from wajahearts.com; photos from the client's Drive folder.
+Multi-page site for Wajahearts Photography & Films (Frisco, TX). Layout and motion modelled on houseontheclouds.com; content from wajahearts.com; photos from the client's folders (one project per folder).
 
 Live: https://whs-photography-films.vercel.app
 
