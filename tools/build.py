@@ -9,6 +9,8 @@ MAN = json.load(open(os.path.join(ROOT, "tools", "img_manifest.json")))
 E = html.escape
 PHONE, PHONE_TEL, EMAIL = "+1 469-234-1819", "+14692341819", "support@wajahearts.com"
 IG = "https://www.instagram.com/wajahearts"
+# Link previews (WhatsApp etc.) need an absolute URL. Rename the file when the picture changes: apps cache it.
+SHARE_IMG = "https://wajahearts.com/img/share-logo.jpg"
 NAV = [("/portfolio", "Photography"), ("/films", "Films"), ("/services", "Services"), ("/about", "About"), ("/contact", "Contact Us")]
 IG_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>'
 
@@ -43,7 +45,15 @@ def page(path, title, desc, body, active="", og="mwu04459", body_class=""):
 <meta name="description" content="{E(desc)}">
 <meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}">
-<meta property="og:image" content="{src(og)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WHS Photography &amp; Films">
+<meta property="og:image" content="{SHARE_IMG}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WHS Photography &amp; Films logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SHARE_IMG}">
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
