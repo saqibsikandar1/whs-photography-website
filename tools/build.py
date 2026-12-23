@@ -204,6 +204,35 @@ def form_html():
 """
 
 
+OFFER = [  # (title, copy, link text, link, photo effect, photos)
+    ("Wedding<br>Photography", "Capturing and documenting every chapter, the complete story of your love in a natural and heart-touching way.",
+     "See the photography", "/portfolio", "still", ["dsc07872"]),
+    ("Wedding<br>Videography", "We live for the unscripted moments: the happy tears, the uncontrollable laughter, the quiet glances that say everything without a word.",
+     "See our films", "/films", "film", ["dsc02145", "dsc02146", "dsc02155", "dsc02165"]),
+    ("Photo<br>Editing", "We hand-edit each image to highlight the emotion and beauty of your day, including color correction, lighting adjustments, and minor retouching.",
+     "Ask about editing", "/contact?service=Photo+Editing", "edit", ["dsc04186", "dsc04186"]),
+    ("Studio<br>Sessions", "Studio sessions and fashion shoots are styled with the same eye for detail.",
+     "See fashion shoots", "/stories/fashion-shoots", "glow", ["dsc06691"]),
+]
+
+
+def offer_html():
+    """Arched photo panels: one is open at a time on desktop, all are open on phones."""
+    out = []
+    for i, (title, copy, link, href, fx, pics) in enumerate(OFFER):
+        imgs = "".join(
+            f'<img src="{full(k)}" srcset="{src(k)} 700w, {full(k)} 1333w" sizes="(max-width:900px) 92vw, 620px" alt="" loading="lazy" decoding="async">'
+            for k in pics)
+        out.append(f"""<article class="arch arch-{fx}{' on' if i == 0 else ''}" style="--i:{i}">
+      <div class="arch-media" aria-hidden="true">{imgs}</div>
+      <div class="arch-text">
+        <h3><button type="button" aria-expanded="{'true' if i == 0 else 'false'}">{title}</button></h3>
+        <div class="arch-more"><div><p>{copy}</p><a href="{href}">{link}</a></div></div>
+      </div>
+    </article>""")
+    return '<div class="arches" data-reveal>\n    ' + "\n    ".join(out) + "\n  </div>"
+
+
 def home_cards():
     """Selected-wedding cards. Big Drive photos fill a card; small ones are shown as a strip of three."""
     out = []
@@ -298,22 +327,7 @@ def home():
 <section class="offer" id="services">
   <h2 class="pf" data-reveal>WHAT WE OFFER</h2>
   <p class="lede" data-reveal>Whether you’re planning a grand wedding, an intimate elopement, or something in between, we provide tailored photography services to match your vision.</p>
-  <div class="badges">
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Wedding<br>Photography</span></div>
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Wedding<br>Videography</span></div>
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Photo<br>Editing</span></div>
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Studio<br>Sessions</span></div>
-  </div>
-  <div class="duo">
-    <article data-reveal>
-      <h3>Wedding Photography &amp; Films.</h3>
-      <p>Capturing and documenting every chapter, the complete story of your love in a natural and heart-touching way. We live for the unscripted moments: the happy tears, the uncontrollable laughter, the quiet glances that say everything without a word.</p>
-    </article>
-    <article data-reveal>
-      <h3>Editing &amp; Studio Sessions.</h3>
-      <p>We hand-edit each image to highlight the emotion and beauty of your day, including color correction, lighting adjustments, and minor retouching. Studio sessions and fashion shoots are styled with the same eye for detail.</p>
-    </article>
-  </div>
+  {offer_html()}
   <div class="center"><a href="#contact" class="btn">Book Your Date</a></div>
 
   <div class="manifesto" data-reveal>
@@ -480,22 +494,7 @@ def services_page():
                      "Whether you’re planning a grand wedding, an intimate elopement, or something in between, we provide tailored photography services to match your vision.")
     body += f"""
 <section class="offer offer-top">
-  <div class="badges">
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Wedding<br>Photography</span></div>
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Wedding<br>Videography</span></div>
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Photo<br>Editing</span></div>
-    <div class="badge" data-reveal><i class="ring" aria-hidden="true"></i><span>Studio<br>Sessions</span></div>
-  </div>
-  <div class="duo">
-    <article data-reveal>
-      <h3>Wedding Photography &amp; Films.</h3>
-      <p>Capturing and documenting every chapter, the complete story of your love in a natural and heart-touching way. We live for the unscripted moments: the happy tears, the uncontrollable laughter, the quiet glances that say everything without a word.</p>
-    </article>
-    <article data-reveal>
-      <h3>Editing &amp; Studio Sessions.</h3>
-      <p>We hand-edit each image to highlight the emotion and beauty of your day, including color correction, lighting adjustments, and minor retouching. Studio sessions and fashion shoots are styled with the same eye for detail.</p>
-    </article>
-  </div>
+  {offer_html()}
 </section>
 <section class="process">
   <h2 class="display small" data-reveal>HOW WE <em>work</em></h2>
