@@ -3,7 +3,7 @@
 const https = require('node:https');
 const dns = require('node:dns');
 const HOST = 'formsubmit.co', FALLBACK = '104.21.1.51', STUDIO = 'wajahearts@gmail.com';
-const FIELDS = ['_subject', '_honey', 'name', 'email', 'phone', 'wedding date', 'venue', 'service', 'package', 'message'];
+const FIELDS = ['_subject', '_honey', 'name', 'email', 'phone', 'wedding date', 'venue', 'service', 'message'];
 
 const lookup = (host, opts, cb) => dns.lookup(host, { ...opts, family: 4 }, (err, addr, fam) => {
   if (!err) return cb(null, addr, fam);

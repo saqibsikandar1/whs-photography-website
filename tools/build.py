@@ -182,50 +182,6 @@ def faq_html():
 SERVICES = ["Wedding Photography", "Wedding Videography", "Photo Editing", "Studio Session"]
 
 
-# (value used in the form and emails, title, crew, hours, price or None for "ask us", what's included, photo, focus)
-PACKAGES = [
-    ("Couple Shoot", "Couple <em>shoot</em>", "One photographer, one videographer", 2, "$1,200",
-     ["Couple shoot", "All edited photos", "Couple teaser", "One album"], "dsc08568", "50% 85%"),
-    ("Couple Shoot + Event", "Couple shoot <em>+ event</em>", "One photographer, one videographer", 4, "$2,000",
-     ["Couple shoot", "Event coverage", "All edited photos", "Couple teaser", "Event highlight"], "dsc08723", "50% 30%"),
-    ("Complete Coverage", "Complete <em>coverage</em>", "Two photographers, two videographers", 6, "$4,000",
-     ["Couple shoot", "Event coverage", "All edited photos", "Couple teaser", "Event highlight", "Full video", "Couple album", "Family album"],
-     "tashfeen-dawar", "50% 30%"),
-]
-
-
-def packages_html():
-    """Package cards. The button picks the package in the inquiry form (main.js) and scrolls to it."""
-    out = []
-    for value, title, crew, hours, price, items, key, pos in PACKAGES:
-        cost = f"<strong>{price}</strong>" if price else '<strong class="ask">Ask for price</strong>'
-        lis = "".join(f"<li>{E(x)}</li>" for x in items)
-        out.append(f"""<article class="pkg" data-reveal>
-      <div class="pkg-photo"><img src="{src(key)}" srcset="{src(key)} 600w, {full(key)} 1333w" sizes="(max-width:900px) 92vw, 400px" alt="" loading="lazy" style="object-position:{pos}"></div>
-      <div class="pkg-body">
-        <p class="pkg-hours">{hours} hours</p>
-        <h3>{title}</h3>
-        <p class="pkg-crew">{crew}</p>
-        <ul>{lis}</ul>
-        <p class="pkg-price">{cost}</p>
-        <a href="#contact" class="btn" data-package="{E(value)}" aria-label="Choose {E(value)}">Choose this package</a>
-      </div>
-    </article>""")
-    return '<div class="pkgs">\n    ' + "\n    ".join(out) + "\n  </div>"
-
-
-def package_picker():
-    opts = "".join(
-        f'<label class="pick"><input type="radio" name="package" value="{E(v)}"><span><b>{E(v)}</b><small>{h} hours</small><i>{price or "Ask for price"}</i></span></label>'
-        for v, _, _, h, price, *_ in PACKAGES)
-    return f"""      <fieldset class="picks">
-        <legend>Package</legend>
-        {opts}
-        <label class="pick"><input type="radio" name="package" value="" checked><span><b>Not sure yet</b><small>Help me choose</small></span></label>
-      </fieldset>
-"""
-
-
 def form_html():
     opts = "".join(f"<option>{x}</option>" for x in SERVICES)
     return f"""    <form class="contact-form" id="inquiry" data-reveal novalidate>
@@ -241,7 +197,7 @@ def form_html():
         <label>Venue / city<input name="venue" placeholder="Dallas, TX"></label>
         <label>Service<select name="service"><option value="">Not sure yet</option>{opts}</select></label>
       </div>
-{package_picker()}      <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
+      <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
       <input name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
       <button class="btn" type="submit">Send Inquiry</button>
       <p class="form-note" role="status" aria-live="polite"></p>
@@ -384,12 +340,6 @@ def home():
   <div class="cards">
     {home_cards()}
   </div>
-</section>
-
-<section class="packages" id="packages">
-  <h2 class="display small" data-reveal>CHOOSE <em>your</em> PACKAGE</h2>
-  <p class="lede" data-reveal>Pick the one that fits your day and we’ll add it to your inquiry.</p>
-  {packages_html()}
 </section>
 <section class="process">
   <h2 class="display small" data-reveal>HOW WE <em>work</em></h2>

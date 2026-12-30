@@ -155,8 +155,6 @@
   if (form) {
     const want = new URLSearchParams(location.search).get('service');
     if (want && [...form.service.options].some(o => o.text === want)) form.service.value = want;
-    const pick = v => $$('[name=package]', form).forEach(r => { r.checked = r.value === v; });
-    $$('[data-package]').forEach(a => a.addEventListener('click', () => pick(a.dataset.package)));
     const STUDIO = 'wajahearts@gmail.com';
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -174,7 +172,6 @@
       const body = [
         `Names: ${v('names')}`, `Email: ${v('email')}`, `Phone: ${v('phone')}`,
         `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Service: ${form.service.value || 'Not sure yet'}`,
-        `Package: ${form.package.value || 'Not sure yet'}`,
         '', v('message')
       ].join('\n');
       const subject = `Wedding inquiry: ${v('names')}`;
@@ -189,8 +186,7 @@
           body: JSON.stringify({
             _subject: subject, _template: 'table', _honey: form._honey.value,
             name: v('names'), email: v('email'), phone: v('phone'), 'wedding date': v('date'),
-            venue: v('venue'), service: form.service.value || 'Not sure yet',
-            package: form.package.value || 'Not sure yet', message: v('message')
+            venue: v('venue'), service: form.service.value || 'Not sure yet', message: v('message')
           })
         });
         const out = await res.json();
