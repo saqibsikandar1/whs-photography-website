@@ -149,13 +149,17 @@
     if (e.key === 'ArrowRight') show(cur + 1);
   });
 
-  /* Inquiry form (contact page): validates, then opens an email to the studio */
+  /* Inquiry form (home and contact): validates, then FormSubmit emails it to the studio.
+     If that fails, the visitor gets a link to send the same inquiry from their own email app. */
   const form = $('#inquiry');
   if (form) {
     const want = new URLSearchParams(location.search).get('service');
     if (want && [...form.service.options].some(o => o.text === want)) form.service.value = want;
-    form.addEventListener('submit', e => {
+    const STUDIO = 'wajahearts@gmail.com';
+    form.addEventListener('submit', async e => {
       e.preventDefault();
+      const btn = $('button[type=submit]', form);
+      if (btn.disabled) return;
       const note = $('.form-note', form);
       let ok = true;
       ['names', 'email'].forEach(n => {
@@ -170,8 +174,36 @@
         `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Service: ${form.service.value || 'Not sure yet'}`,
         '', v('message')
       ].join('\n');
-      location.href = `mailto:wajahearts@gmail.com?subject=${encodeURIComponent(`Wedding inquiry: ${v('names')}`)}&body=${encodeURIComponent(body)}`;
-      note.textContent = 'Your email app is opening with your inquiry. Hit send and we’ll be in touch.';
+      const subject = `Wedding inquiry: ${v('names')}`;
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Sending…'; note.textContent = '';
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 20000);
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${STUDIO}`, {
+          method: 'POST', signal: stop.signal,
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: subject, _template: 'table', _honey: form._honey.value,
+            name: v('names'), email: v('email'), phone: v('phone'), 'wedding date': v('date'),
+            venue: v('venue'), service: form.service.value || 'Not sure yet', message: v('message')
+          })
+        });
+        const out = await res.json();
+        if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
+        form.reset();
+        note.textContent = 'Thank you! Your inquiry has been sent. We’ll be in touch soon.';
+      } catch (err) {
+        console.warn('Inquiry not sent:', err.message);
+        const link = document.createElement('a');
+        link.href = `mailto:${STUDIO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        link.textContent = 'Email it to us instead';
+        link.style.textDecoration = 'underline';
+        note.replaceChildren('Sorry, that didn’t go through. ', link, '.');
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false; btn.textContent = label;
+      }
     });
   }
 

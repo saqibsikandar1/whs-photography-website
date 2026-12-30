@@ -198,6 +198,7 @@ def form_html():
         <label>Service<select name="service"><option value="">Not sure yet</option>{opts}</select></label>
       </div>
       <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
+      <input name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
       <button class="btn" type="submit">Send Inquiry</button>
       <p class="form-note" role="status" aria-live="polite"></p>
     </form>
