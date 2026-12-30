@@ -7,7 +7,7 @@ from content import STORIES
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAN = json.load(open(os.path.join(ROOT, "tools", "img_manifest.json")))
 E = html.escape
-PHONE, PHONE_TEL, EMAIL = "+1 469-234-1819", "+14692341819", "support@wajahearts.com"
+PHONE, PHONE_TEL, EMAIL = "+1 469-234-1819", "+14692341819", "wajahearts@gmail.com"
 IG = "https://www.instagram.com/wajahearts"
 # Link previews (WhatsApp etc.) need an absolute URL. Rename the file when the picture changes: apps cache it.
 SHARE_IMG = "https://wajahearts.com/img/share-logo.jpg"
@@ -571,7 +571,7 @@ def contact():
 </section>
 """
     page("contact.html", "Contact | WHS Photography & Films",
-         "Book Wajahearts Photography and Films. Call +1 469-234-1819 or email support@wajahearts.com.", body, "/contact", "dsc07519", "is-contact")
+         "Book Wajahearts Photography and Films. Call +1 469-234-1819 or email wajahearts@gmail.com.", body, "/contact", "dsc07519", "is-contact")
 
 
 def not_found():

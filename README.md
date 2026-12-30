@@ -6,7 +6,7 @@ Live: https://whs-photography-films.vercel.app
 
 ## Pages
 - `/` home, `/portfolio` photography stories, `/stories/<slug>` one gallery per story
-- `/films`, `/services` (services, process, FAQ), `/about`, `/contact` (inquiry form opens an email to support@wajahearts.com)
+- `/films`, `/services` (services, process, FAQ), `/about`, `/contact` (inquiry form opens an email to wajahearts@gmail.com)
 
 ## Editing
 Pages are generated. Edit `tools/content.py` (stories) or `tools/build.py` (layout and copy), then run:

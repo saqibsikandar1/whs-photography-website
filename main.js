@@ -170,7 +170,7 @@
         `Wedding date: ${v('date')}`, `Venue / city: ${v('venue')}`, `Service: ${form.service.value || 'Not sure yet'}`,
         '', v('message')
       ].join('\n');
-      location.href = `mailto:support@wajahearts.com?subject=${encodeURIComponent(`Wedding inquiry: ${v('names')}`)}&body=${encodeURIComponent(body)}`;
+      location.href = `mailto:wajahearts@gmail.com?subject=${encodeURIComponent(`Wedding inquiry: ${v('names')}`)}&body=${encodeURIComponent(body)}`;
       note.textContent = 'Your email app is opening with your inquiry. Hit send and we’ll be in touch.';
     });
   }
