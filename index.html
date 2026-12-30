@@ -222,6 +222,46 @@
     </a>
   </div>
 </section>
+
+<section class="packages" id="packages">
+  <h2 class="display small" data-reveal>CHOOSE <em>your</em> PACKAGE</h2>
+  <p class="lede" data-reveal>Pick the one that fits your day and we’ll add it to your inquiry.</p>
+  <div class="pkgs">
+    <article class="pkg" data-reveal>
+      <div class="pkg-photo"><img src="/img/p/dsc08568-sm.webp" srcset="/img/p/dsc08568-sm.webp 600w, /img/p/dsc08568.webp 1333w" sizes="(max-width:900px) 92vw, 400px" alt="" loading="lazy" style="object-position:50% 85%"></div>
+      <div class="pkg-body">
+        <p class="pkg-hours">2 hours</p>
+        <h3>Couple <em>shoot</em></h3>
+        <p class="pkg-crew">One photographer, one videographer</p>
+        <ul><li>Couple shoot</li><li>All edited photos</li><li>Couple teaser</li><li>One album</li></ul>
+        <p class="pkg-price"><strong>$1,200</strong></p>
+        <a href="#contact" class="btn" data-package="Couple Shoot" aria-label="Choose Couple Shoot">Choose this package</a>
+      </div>
+    </article>
+    <article class="pkg" data-reveal>
+      <div class="pkg-photo"><img src="/img/p/dsc08723-sm.webp" srcset="/img/p/dsc08723-sm.webp 600w, /img/p/dsc08723.webp 1333w" sizes="(max-width:900px) 92vw, 400px" alt="" loading="lazy" style="object-position:50% 30%"></div>
+      <div class="pkg-body">
+        <p class="pkg-hours">4 hours</p>
+        <h3>Couple shoot <em>+ event</em></h3>
+        <p class="pkg-crew">One photographer, one videographer</p>
+        <ul><li>Couple shoot</li><li>Event coverage</li><li>All edited photos</li><li>Couple teaser</li><li>Event highlight</li></ul>
+        <p class="pkg-price"><strong class="ask">Ask for price</strong></p>
+        <a href="#contact" class="btn" data-package="Couple Shoot + Event" aria-label="Choose Couple Shoot + Event">Choose this package</a>
+      </div>
+    </article>
+    <article class="pkg" data-reveal>
+      <div class="pkg-photo"><img src="/img/p/tashfeen-dawar-sm.webp" srcset="/img/p/tashfeen-dawar-sm.webp 600w, /img/p/tashfeen-dawar.webp 1333w" sizes="(max-width:900px) 92vw, 400px" alt="" loading="lazy" style="object-position:50% 30%"></div>
+      <div class="pkg-body">
+        <p class="pkg-hours">6 hours</p>
+        <h3>Complete <em>coverage</em></h3>
+        <p class="pkg-crew">Two photographers, two videographers</p>
+        <ul><li>Couple shoot</li><li>Event coverage</li><li>All edited photos</li><li>Couple teaser</li><li>Event highlight</li><li>Full video</li><li>Couple album</li><li>Family album</li></ul>
+        <p class="pkg-price"><strong>$4,000</strong></p>
+        <a href="#contact" class="btn" data-package="Complete Coverage" aria-label="Choose Complete Coverage">Choose this package</a>
+      </div>
+    </article>
+  </div>
+</section>
 <section class="process">
   <h2 class="display small" data-reveal>HOW WE <em>work</em></h2>
   <ol class="steps">
@@ -277,6 +317,11 @@
         <label>Venue / city<input name="venue" placeholder="Dallas, TX"></label>
         <label>Service<select name="service"><option value="">Not sure yet</option><option>Wedding Photography</option><option>Wedding Videography</option><option>Photo Editing</option><option>Studio Session</option></select></label>
       </div>
+      <fieldset class="picks">
+        <legend>Package</legend>
+        <label class="pick"><input type="radio" name="package" value="Couple Shoot"><span><b>Couple Shoot</b><small>2 hours</small><i>$1,200</i></span></label><label class="pick"><input type="radio" name="package" value="Couple Shoot + Event"><span><b>Couple Shoot + Event</b><small>4 hours</small><i>Ask for price</i></span></label><label class="pick"><input type="radio" name="package" value="Complete Coverage"><span><b>Complete Coverage</b><small>6 hours</small><i>$4,000</i></span></label>
+        <label class="pick"><input type="radio" name="package" value="" checked><span><b>Not sure yet</b><small>Help me choose</small></span></label>
+      </fieldset>
       <label>Tell us about your day<textarea name="message" rows="4" placeholder="Events, guest count, the moments that matter most to you…"></textarea></label>
       <input name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
       <button class="btn" type="submit">Send Inquiry</button>
