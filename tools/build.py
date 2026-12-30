@@ -245,7 +245,8 @@ def home_cards():
             ("fashion-shoots", "dsc05789", "50% 22%", None, None, None),
             ("bride-solos", "dsc08649", "50% 42%", None, None, None),
             ("aidas-shoot", None, None, ["dsc04527", "dsc04540", "dsc04701"], None, None),
-            ("real-weddings", "dsc09187", "50% 38%", None, None, None)]:
+            ("real-weddings", "dsc09187", "50% 38%", None, None, None),
+            ("mahnum-and-karam", None, None, ["dsc08568", "dsc08708", "dsc08926"], None, None)]:
         st = story(slug)
         if key:
             media = f'<img src="{src(key, True)}" alt="{E(st["alt"])}" loading="lazy" style="object-position:{pos}">'
@@ -262,10 +263,10 @@ def home_cards():
 
 # ---------------------------------------------------------------- HOME
 def home():
-    hero_frames = [("couple-silver", "50% 22%"), ("dsc08178", "50% 62%"), ("couple-door", "50% 24%"), ("yashal-numair", "50% 55%"), ("mwu04459", "50% 30%"), ("dsc09493", "50% 45%")]
+    hero_frames = [("couple-silver", "50% 22%"), ("dsc08178", "50% 62%"), ("dsc08967", "50% 42%"), ("yashal-numair", "50% 55%"), ("mwu04459", "50% 30%"), ("dsc09493", "50% 45%")]
     frames = "\n    ".join(
         f'<div class="frame{" is-on" if i == 0 else ""}" style="--img:url({full(k)});--pos:{p}"></div>' for i, (k, p) in enumerate(hero_frames))
-    mosaic_keys = ["dsc05427", "dsc01860", "dsc07928", "dsc07519", "iqra-haider", "dsc04701", "couple-door",
+    mosaic_keys = ["dsc05427", "dsc01860", "dsc07928", "dsc07519", "iqra-haider", "dsc04701", "dsc08631",
                    None, "dsc08654", "dsc07340", "dsc02823", "dsc08363", "dsc05675", "tashfeen-dawar", "dsc09020"]
     tiles = []
     for k in mosaic_keys:

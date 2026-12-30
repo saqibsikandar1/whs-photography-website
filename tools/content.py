@@ -15,6 +15,18 @@ STORIES = [
         alt="Maryam & Taimur",
     ),
     dict(
+        slug="mahnum-and-karam",
+        title="Mahnum & Karam",
+        cat="Couple Session",
+        cover="dsc08631",
+        band="dsc08631",
+        band_pos="50% 48%",
+        trio=["dsc08631", "dsc08568", "dsc08926"],
+        blurb="A red sequin saree, a sharp black suit and an evening lit by candles. White flowers, golden drapes and an old house with checkered floors.",
+        photos=["dsc08496", "dsc08503", "dsc08512", "dsc08523", "dsc08568", "dsc08587", "dsc08615", "dsc08631", "dsc08694", "dsc08708", "dsc08717", "dsc08727", "dsc08777", "dsc08812", "dsc08856", "dsc08890", "dsc08926", "dsc08943", "dsc08967"],
+        alt="Mahnum & Karam",
+    ),
+    dict(
         slug="old-school-charm",
         title="Old School Charm",
         cat="Couple Session",
@@ -66,7 +78,7 @@ STORIES = [
         band="couple-silver",
         trio=["dsc09187", "couple-silver", "iqra-haider"],
         blurb="Iqra & Haider’s reception, Yashal & Numair’s nikkah and Tashfeen & Dawar’s cocktail night, with a few more favourite moments from people we’ve photographed.",
-        photos=["dsc09187", "iqra-haider", "yashal-numair", "couple-silver", "tashfeen-dawar", "dsc09493", "couple-door", "dsc06117", "couple-bridge", "bride-gallery", "bakhtbano", "bakhtbano-2"],
+        photos=["dsc09187", "iqra-haider", "yashal-numair", "couple-silver", "tashfeen-dawar", "dsc09493", "dsc06117", "couple-bridge", "bride-gallery", "bakhtbano", "bakhtbano-2"],
         alt="Wedding photographed by WHS",
     ),
 ]
