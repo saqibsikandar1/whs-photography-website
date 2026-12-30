@@ -183,7 +183,7 @@
       const stop = new AbortController();
       const timer = setTimeout(() => stop.abort(), 20000);
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${STUDIO}`, {
+        const res = await fetch('/api/inquiry', {
           method: 'POST', signal: stop.signal,
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
