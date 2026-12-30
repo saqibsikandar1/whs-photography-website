@@ -186,7 +186,7 @@ SERVICES = ["Wedding Photography", "Wedding Videography", "Photo Editing", "Stud
 PACKAGES = [
     ("Couple Shoot", "Couple <em>shoot</em>", "One photographer, one videographer", 2, "$1,200",
      ["Couple shoot", "All edited photos", "Couple teaser", "One album"], "dsc08568", "50% 85%"),
-    ("Couple Shoot + Event", "Couple shoot <em>+ event</em>", "One photographer, one videographer", 4, None,
+    ("Couple Shoot + Event", "Couple shoot <em>+ event</em>", "One photographer, one videographer", 4, "$2,000",
      ["Couple shoot", "Event coverage", "All edited photos", "Couple teaser", "Event highlight"], "dsc08723", "50% 30%"),
     ("Complete Coverage", "Complete <em>coverage</em>", "Two photographers, two videographers", 6, "$4,000",
      ["Couple shoot", "Event coverage", "All edited photos", "Couple teaser", "Event highlight", "Full video", "Couple album", "Family album"],
